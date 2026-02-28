@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SS3 WAEC: Professional Lesson Portal</title>
+    <style>
+        :root { --primary: #007bff; --success: #28a745; --dark: #343a40; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8f9fa; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .card { background: white; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.1); width: 100%; max-width: 800px; padding: 30px; text-align: center; }
+        .hidden { display: none; }
+        
+        /* Video & UI Elements */
+        #video-container { width: 100%; height: 400px; background: #000; border-radius: 10px; margin: 20px 0; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+        video { width: 100%; height: 100%; object-fit: cover; }
+        .live-tag { position: absolute; top: 15px; left: 15px; background: red; color: white; padding: 5px 12px; border-radius: 5px; font-weight: bold; font-size: 14px; }
+        
+        /* Comments Section */
+        #comment-box { border-top: 2px solid #eee; margin-top: 20px; padding-top: 20px; text-align: left; }
+        #messages { height: 150px; overflow-y: auto; background: #f1f1f1; padding: 10px; border-radius: 8px; margin-bottom: 10px; }
+        .msg { margin-bottom: 8px; font-size: 14px; }
+        .msg b { color: var(--primary); }
+
+        input, select, button { padding: 12px; margin: 10px 0; border-radius: 6px; border: 1px solid #ddd; width: 100%; box-sizing: border-box; }
+        button { background: var(--primary); color: white; border: none; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        button:hover { opacity: 0.9; }
+    </style>
+</head>
+<body>
+
+    <div id="auth-section" class="card">
+        <h2>📚 WAEC Extra Lessons</h2>
+        <p>Please enter your details to join the session</p>
+        <input type="text" id="userName" placeholder="Your Full Name">
+        <select id="userRole">
+            <option value="">Select Role...</option>
+            <option value="student">Student</option>
+            <option value="teacher">Teacher (Admin)</option>
+        </select>
+        <button onclick="login()">Enter Classroom</button>
+    </div>
+
+    <div id="classroom-section" class="card hidden">
+        <h2 id="welcome-msg">Live Class</h2>
+        
+        <div id="video-container">
+            <div id="status-live" class="live-tag hidden">● LIVE</div>
+            <video id="liveFeed" autoplay playsinline></video>
+            <p id="placeholder" style="color: white;">Teacher is preparing the lesson...</p>
+        </div>
+
+        <div id="teacher-controls" class="hidden">
+            <button onclick="startLesson()" style="background: var(--success);">Start Video Teaching</button>
+        </div>
+
+        <div id="comment-box">
+            <h3>Class Interaction</h3>
+            <div id="messages">
+                <div class="msg"><i>System: Welcome to the chat. Be respectful!</i></div>
+            </div>
+            <div id="student-input" class="hidden">
+                <input type="text" id="chatInput" placeholder="Ask a question...">
+                <button onclick="sendComment()">Send Question 🙋‍♂️</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let userName = "";
+        let role = "";
+
+        function login() {
+            userName = document.getElementById('userName').value;
+            role = document.getElementById('userRole').value;
+
+            if (!userName || !role) {
+                alert("Please fill in your name and select a role.");
+                return;
+            }
+
+            document.getElementById('auth-section').classList.add('hidden');
+            document.getElementById('classroom-section').classList.remove('hidden');
+            document.getElementById('welcome-msg').innerText = `WAEC Prep: ${role === 'teacher' ? 'Teaching' : 'Learning'} Mode`;
+
+            // Show role-specific buttons
+            if (role === 'teacher') {
+                document.getElementById('teacher-controls').classList.remove('hidden');
+            } else {
+                document.getElementById('student-input').classList.remove('hidden');
+            }
+        }
+
+        async function startLesson() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                document.getElementById('liveFeed').srcObject = stream;
+                document.getElementById('placeholder').style.display = 'none';
+                document.getElementById('status-live').classList.remove('hidden');
+            } catch (err) {
+                alert("Camera access denied. Teachers must enable camera.");
+            }
+        }
+
+        function sendComment() {
+            const text = document.getElementById('chatInput').value;
+            if (text) {
+                const msgDiv = document.createElement('div');
+                msgDiv.className = 'msg';
+                msgDiv.innerHTML = `<b>${userName}:</b> ${text}`;
+                document.getElementById('messages').appendChild(msgDiv);
+                document.getElementById('chatInput').value = "";
+                // Auto-scroll to bottom
+                const box = document.getElementById('messages');
+                box.scrollTop = box.scrollHeight;
+            }
+        }
+    </script>
+</body>
+</html>
